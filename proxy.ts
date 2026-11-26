@@ -54,6 +54,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isAdminRoute || pathname.startsWith("/api/")) return NextResponse.next();
+  // The founders landing is the club's own page, proxied as is by the rewrites in next.config.ts.
+  if (pathname === "/fundadores") return NextResponse.next();
 
   // Castilian is served from the root, Basque from /eu: the pages live under app/[locale].
   if (pathname === "/eu" || pathname.startsWith("/eu/")) return NextResponse.next();

@@ -4,6 +4,18 @@ const nextConfig: NextConfig = {
   images: {
     qualities: [75, 90],
   },
+  async rewrites() {
+    // The club builds its founders campaign on Galerna and shows it under its own domain.
+    // The page loads ../logo-w.png and ../icons/*, which resolve to the site root here.
+    const landing = "https://app.galernamethod.com/gorobel";
+    return {
+      beforeFiles: [
+        { source: "/fundadores", destination: `${landing}/fundadores/` },
+        { source: "/logo-w.png", destination: `${landing}/logo-w.png` },
+        { source: "/icons/:file", destination: `${landing}/icons/:file` },
+      ],
+    };
+  },
   async redirects() {
     // Old WordPress-era articles: pointed at the closest new article, or the list.
     const oldPosts: Array<[string, string]> = [
