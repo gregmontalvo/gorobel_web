@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { expireSiteSettings } from "@/lib/banner";
 import {
   getSiteSettings,
   isKvConfigured,
@@ -147,6 +148,7 @@ export async function PUT(request: NextRequest) {
 
   try {
     const updated = await updateSiteSettings(parsed.data);
+    expireSiteSettings();
     return NextResponse.json({ ...updated, storageReady: true });
   } catch (error) {
     console.error("[admin/settings]", error);
