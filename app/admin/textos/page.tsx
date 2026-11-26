@@ -190,7 +190,7 @@ export default function TextsPage() {
             id="page"
             value={module}
             onChange={(e) => changeTarget({ module: e.target.value as ContentModuleId })}
-            className="border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white outline-none focus:border-[var(--color-moss)]"
+            className="w-full max-w-xs border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white outline-none cursor-pointer focus:border-[var(--color-moss)]"
           >
             {CONTENT_MODULE_IDS.map((id) => (
               <option key={id} value={id}>
