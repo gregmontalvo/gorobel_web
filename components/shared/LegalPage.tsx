@@ -4,7 +4,7 @@ import Link from "@/components/i18n/Link";
 import { CLUB } from "@/lib/content/common";
 import { legal, type LegalFact } from "@/lib/content/legal";
 import { alternatesFor, localeUrl, type Locale } from "@/lib/i18n/config";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, jsonLd } from "@/lib/schema";
 
 export type LegalKind = "privacy" | "notice" | "cookies";
 
@@ -42,7 +42,7 @@ export default function LegalPage({
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
 
       <section className="pt-36 pb-16 bg-[var(--color-charcoal)]">
         <div className="container-narrow">

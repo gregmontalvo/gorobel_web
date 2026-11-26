@@ -7,7 +7,7 @@ import PostBody from "@/components/blog/PostBody";
 import PostCard from "@/components/blog/PostCard";
 import { blogUi, formatPostDate, getPost, getPosts, getRelatedPosts } from "@/lib/content/blog";
 import { alternatesFor, isLocale, localeUrl } from "@/lib/i18n/config";
-import { blogPostingSchema, breadcrumbSchema } from "@/lib/schema";
+import { blogPostingSchema, breadcrumbSchema, jsonLd } from "@/lib/schema";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -78,7 +78,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <>
       {schemas.map((schema, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       ))}
 
       <section className="relative h-[60vh] min-h-[420px] max-h-[620px] flex items-end overflow-hidden bg-[var(--color-charcoal)]">

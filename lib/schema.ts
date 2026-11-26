@@ -173,3 +173,8 @@ export function breadcrumbSchema(items: Array<{ name: string; url: string }>) {
     })),
   };
 }
+
+/** Body of a JSON-LD script tag: "<" is escaped so no text can close the tag and inject markup. */
+export function jsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
