@@ -17,14 +17,17 @@ Marketing site + chatbot IA + panel de administración para el cliente.
   en el otro ninguna (afianzarse antes de que llegue).
 - **Preproducción**: https://gorobel-web.vercel.app (Vercel, equipo `teasers`, proyecto `gorobel-web`;
   cada push a `main` despliega ahí). Es indexable; el canonical apunta a gorobelgara.com.
-- **El proyecto de Vercel no tiene variables de entorno**: chatbot, Vercel KV (leads y ajustes) y panel
-  admin no funcionan en la preproducción. El formulario de contacto guarda solo en KV y no avisa a nadie:
-  antes de lanzar hay que decidir a dónde llega un lead.
-- **Migración de hosting**: la web actual (www.gorobelgara.com) es WordPress + WPML, con páginas en
-  castellano y euskera, alojada en AFX Solutions. Su formulario sigue recibiendo contactos. Las imágenes de
-  esta web se sirven desde `gorobelgara.com/wp-content/uploads`: hay que traerlas antes de cambiar el DNS o
-  se rompen al dar de baja el WordPress. El cambio va por DNS con la web antigua en paralelo 1-4 semanas,
-  con redirecciones 301 de sus URLs.
+- **Variables en Vercel (desde el 26-nov-2026)**: KV de Upstash `gorobel-web-kv` (`KV_*`, `REDIS_URL`),
+  `ADMIN_PASSWORD`/`ADMIN_SECRET` (la contraseña está en `~/.credentials/gorobel-web-admin.json` del MacBook de Greg)
+  y `BADGIE_WEB_LEAD_TOKEN`. Sin `ANTHROPIC_API_KEY` (el chatbot no contesta) ni Resend.
+- **Formulario de contacto**: cada mensaje entra como lead en la cuenta Badgie de Gorobel (`/api/public/web-lead`)
+  y el flujo n8n `school_leads` avisa por correo al email de la ficha del club (info@gorobelgara.com).
+- **Lanzamiento (nov-2026)**: titular legal Gorobelgara Kirol Kluba, CIF G23967953, domicilio en Polígono Maskuribai
+  001, 01470 Amurrio. El WordPress viejo (AFX Solutions, WPML ES/EU) da 500 desde nov-2026; sus URLs tienen 301 en
+  `next.config.ts` y su logo y fotos ya están en el repo. DNS y dominio siguen en AFX (ns1/ns2.afxsolutions.com,
+  registrador Registrar.eu): el correo de Google depende de esa zona, así que **no se da de baja AFX** sin sacarlos.
+  `/fundadores` es un proxy de la landing que el club hace en Galerna (`app.galernamethod.com/gorobel/fundadores/`).
+  Seguimiento: `tasks/clientes/gorobel/lanzamiento-2026-11.md` del repo `badgie`.
 - **Paleta confirmada por Joseba** (aplicada en `app/globals.css`): #111111 · #4D4D4D · #2E4D34 ·
   #8E9B64 · #CFC5A3.
 - **Blog**: Joseba quiere un gestor de contenidos para dar dinamismo y posicionar (Google e IAs),
