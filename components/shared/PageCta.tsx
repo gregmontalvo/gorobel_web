@@ -1,12 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "@/components/i18n/Link";
 import { CLUB } from "@/lib/content/common";
-import { home } from "@/lib/content/home";
 import type { Locale } from "@/lib/i18n/config";
+import { getContent } from "@/lib/site-content";
 
 /** Closing call to action shared by the secondary pages; copy comes from the home page. */
-export default function PageCta({ locale }: { locale: Locale }) {
-  const cta = home[locale].finalCta;
+export default async function PageCta({ locale }: { locale: Locale }) {
+  const cta = (await getContent("home", locale)).finalCta;
   return (
     <section className="section-padding bg-[var(--color-forest)]">
       <div className="container-narrow text-center">

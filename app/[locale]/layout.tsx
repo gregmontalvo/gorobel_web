@@ -8,9 +8,9 @@ import AnnouncementBar from "@/components/layout/AnnouncementBar";
 import ChatWidget from "@/components/chat/ChatWidget";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { common } from "@/lib/content/common";
-import { home } from "@/lib/content/home";
 import { isLocale, locales, SITE_URL, alternatesFor, type Locale } from "@/lib/i18n/config";
-import { organizationSchema, websiteSchema } from "@/lib/schema";
+import { jsonLd, organizationSchema, websiteSchema } from "@/lib/schema";
+import { getContent } from "@/lib/site-content";
 
 const OG_IMAGE = "/photos/suelo.jpg";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { meta } = home[locale];
+  const { meta } = await getContent("home", locale);
   return {
     metadataBase: new URL(SITE_URL),
     title: {
@@ -81,11 +81,11 @@ export default async function LocaleLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema(locale)) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema(locale)) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema(locale)) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema(locale)) }}
         />
       </head>
       <body className="antialiased">

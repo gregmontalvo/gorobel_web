@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, BookOpen, Users, Settings, LogOut, Dumbbell } from "lucide-react";
+import { LayoutDashboard, BookOpen, Users, Settings, LogOut, Dumbbell, Type } from "lucide-react";
 
 const links = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/knowledge", label: "Base de conocimiento", icon: BookOpen },
   { href: "/admin/leads", label: "Leads", icon: Users },
+  { href: "/admin/textos", label: "Textos de la web", icon: Type },
   { href: "/admin/settings", label: "Configuración", icon: Settings },
 ];
 

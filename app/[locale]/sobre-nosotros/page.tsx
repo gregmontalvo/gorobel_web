@@ -5,9 +5,9 @@ import { ArrowRight, BookOpen, Heart, Repeat, Users2, type LucideIcon } from "lu
 import Link from "@/components/i18n/Link";
 import PageCta from "@/components/shared/PageCta";
 import { CLUB } from "@/lib/content/common";
-import { club } from "@/lib/content/club";
 import { alternatesFor, isLocale, localeUrl } from "@/lib/i18n/config";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, jsonLd } from "@/lib/schema";
+import { getContent } from "@/lib/site-content";
 
 const PATH = "/sobre-nosotros";
 const HERO_IMAGE = "/photos/entrenador.jpg";
@@ -21,7 +21,8 @@ type PageProps = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { title, description } = club[locale].meta;
+  const c = await getContent("club", locale);
+  const { title, description } = c.meta;
   return {
     title,
     description,
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: localeUrl(locale, PATH),
       title,
       description,
-      images: [{ url: HERO_IMAGE, width: 1200, height: 630, alt: club[locale].hero.imageAlt }],
+      images: [{ url: HERO_IMAGE, width: 1200, height: 630, alt: c.hero.imageAlt }],
     },
     twitter: { card: "summary_large_image", title, description, images: [HERO_IMAGE] },
   };
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ClubPage({ params }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const c = club[locale];
+  const c = await getContent("club", locale);
 
   const schema = breadcrumbSchema([
     { name: c.breadcrumb.home, url: localeUrl(locale, "/") },
@@ -49,7 +50,7 @@ export default async function ClubPage({ params }: PageProps) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
 
       <section className="relative pt-36 pb-24 bg-[var(--color-charcoal)] overflow-hidden">
         <div className="absolute inset-0">

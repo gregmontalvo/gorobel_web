@@ -5,9 +5,9 @@ import CenterSection from "@/components/centers/CenterSection";
 import ContactCta from "@/components/activities/ContactCta";
 import FaqSection from "@/components/shared/FaqSection";
 import { CLUB } from "@/lib/content/common";
-import { centers } from "@/lib/content/centers";
 import { alternatesFor, isLocale, localeUrl } from "@/lib/i18n/config";
-import { breadcrumbSchema, faqSchema, localBusinessSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema, jsonLd, localBusinessSchema } from "@/lib/schema";
+import { getContent } from "@/lib/site-content";
 
 const PATH = "/centros";
 const OG_IMAGE = "/photos/suelo.jpg";
@@ -19,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { meta } = centers[locale];
+  const { meta } = await getContent("centers", locale);
   return {
     title: meta.title,
     description: meta.description,
@@ -38,7 +38,7 @@ export async function generateMetadata({
 export default async function CentrosPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const c = centers[locale];
+  const c = await getContent("centers", locale);
 
   const schemas = [
     breadcrumbSchema([
@@ -68,7 +68,7 @@ export default async function CentrosPage({ params }: { params: Promise<{ locale
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
         />
       ))}
 

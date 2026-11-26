@@ -4,9 +4,9 @@ import Image from "next/image";
 import ActivitySection from "@/components/activities/ActivitySection";
 import ContactCta from "@/components/activities/ContactCta";
 import FaqSection from "@/components/shared/FaqSection";
-import { activities } from "@/lib/content/activities";
 import { alternatesFor, isLocale, localeUrl } from "@/lib/i18n/config";
-import { breadcrumbSchema, faqSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema, jsonLd } from "@/lib/schema";
+import { getContent } from "@/lib/site-content";
 
 const PATH = "/que-hacemos";
 
@@ -17,7 +17,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { meta } = activities[locale];
+  const { meta } = await getContent("activities", locale);
   return {
     title: meta.title,
     description: meta.description,
@@ -35,7 +35,7 @@ export async function generateMetadata({
 export default async function QueHacemosPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const c = activities[locale];
+  const c = await getContent("activities", locale);
 
   const schemas = [
     breadcrumbSchema([
@@ -51,7 +51,7 @@ export default async function QueHacemosPage({ params }: { params: Promise<{ loc
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
         />
       ))}
 

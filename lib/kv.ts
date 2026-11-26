@@ -171,6 +171,29 @@ export async function updateSiteSettings(data: Partial<SiteSettings>): Promise<S
   return updated;
 }
 
+/** Page texts changed by the club: flat map path → text; the rest comes from code. */
+export type ContentOverrides = Record<string, string>;
+
+function contentKey(module: string, locale: string): string {
+  return `content:${module}:${locale}`;
+}
+
+/** Throws when KV fails, so callers decide between falling back and refusing to go on. */
+export async function getContentOverrides(module: string, locale: string): Promise<ContentOverrides> {
+  const stored = await kv.get<ContentOverrides>(contentKey(module, locale));
+  return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+}
+
+/** Replaces the module's changes; an empty map deletes the key. */
+export async function setContentOverrides(
+  module: string,
+  locale: string,
+  overrides: ContentOverrides
+): Promise<void> {
+  if (Object.keys(overrides).length === 0) await kv.del(contentKey(module, locale));
+  else await kv.set(contentKey(module, locale), overrides);
+}
+
 // ─── Stats ────────────────────────────────────────────────────────────────────
 
 export async function getStats() {

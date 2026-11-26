@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { Send, CheckCircle, AlertTriangle, MessageCircle, Phone } from "lucide-react";
 import Link from "@/components/i18n/Link";
 import { useLocale } from "@/components/i18n/LocaleProvider";
-import { ACTIVITY_IDS, contact, isActivityId } from "@/lib/content/contact";
+import { ACTIVITY_IDS, isActivityId, type ContactContent } from "@/lib/content/contact";
 import { CLUB } from "@/lib/content/common";
 
 interface FormData {
@@ -20,9 +20,8 @@ interface FormData {
 
 type Outcome = "idle" | "sent" | "failed" | "tooMany";
 
-export default function ContactForm() {
+export default function ContactForm({ text: t }: { text: ContactContent["form"] }) {
   const locale = useLocale();
-  const t = contact[locale].form;
   const [outcome, setOutcome] = useState<Outcome>("idle");
   const {
     register,

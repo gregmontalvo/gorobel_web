@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import Link from "@/components/i18n/Link";
 import FoundingMemberForm from "@/components/shared/FoundingMemberForm";
-import { newCenter } from "@/lib/content/new-center";
 import { alternatesFor, isLocale, localeUrl } from "@/lib/i18n/config";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, jsonLd } from "@/lib/schema";
+import { getContent } from "@/lib/site-content";
 
 const PATH = "/nuevo-gimnasio";
 const HERO_IMAGE =
@@ -17,7 +17,7 @@ type PageProps = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { title, description } = newCenter[locale].meta;
+  const { title, description } = (await getContent("new-center", locale)).meta;
   return {
     title,
     description,
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function NewCenterPage({ params }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const c = newCenter[locale];
+  const c = await getContent("new-center", locale);
 
   const schema = breadcrumbSchema([
     { name: c.breadcrumb.home, url: localeUrl(locale, "/") },
@@ -39,7 +39,7 @@ export default async function NewCenterPage({ params }: PageProps) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
 
       <section className="relative pt-36 pb-24 bg-[var(--color-charcoal)] overflow-hidden">
         <div className="absolute inset-0">

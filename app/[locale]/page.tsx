@@ -8,9 +8,9 @@ import CentersPreview from "@/components/home/CentersPreview";
 import CommunitySection from "@/components/home/CommunitySection";
 import FinalCta from "@/components/home/FinalCta";
 import FaqSection from "@/components/shared/FaqSection";
-import { home } from "@/lib/content/home";
 import { alternatesFor, isLocale } from "@/lib/i18n/config";
-import { faqSchema } from "@/lib/schema";
+import { faqSchema, jsonLd } from "@/lib/schema";
+import { getContent } from "@/lib/site-content";
 
 export async function generateMetadata({
   params,
@@ -19,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { meta } = home[locale];
+  const { meta } = await getContent("home", locale);
   return {
     title: { absolute: meta.title },
     description: meta.description,
@@ -30,14 +30,14 @@ export async function generateMetadata({
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const content = home[locale];
+  const content = await getContent("home", locale);
 
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema(content.faq.items.map(({ q, a }) => ({ q, a })))),
+          __html: jsonLd(faqSchema(content.faq.items.map(({ q, a }) => ({ q, a })))),
         }}
       />
       <HeroSection content={content.hero} />

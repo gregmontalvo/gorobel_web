@@ -49,6 +49,7 @@ Marketing site + chatbot IA + panel de administración para el cliente.
 npm run dev      # Servidor de desarrollo (Turbopack)
 npm run build    # Build de producción — ejecutar siempre antes de commit
 npm run lint     # ESLint
+npm test         # Tests de la lógica pura (node --test lib/**/*.test.mjs)
 ```
 
 ## Estructura de directorios
@@ -69,6 +70,7 @@ app/
 │   ├── dashboard/            # Resumen estadístico
 │   ├── knowledge/            # CRUD base de conocimiento del chatbot
 │   ├── leads/                # Leads de contacto y miembros fundadores
+│   ├── textos/               # Gestor de textos de las páginas (castellano / euskera)
 │   └── settings/             # Configuración: teléfono, horarios, precios, anuncio
 └── api/
     ├── chat/                 # POST → respuesta del chatbot IA
@@ -79,6 +81,7 @@ app/
         ├── logout/           # POST → borrar cookie
         ├── knowledge/        # GET/POST/PUT/DELETE entradas KB
         ├── leads/            # GET leads (query: ?type=contact|founders)
+        ├── content/          # GET/POST textos de una página (?module=&locale=)
         └── settings/         # GET/PUT configuración del sitio
 
 components/
@@ -94,21 +97,24 @@ components/
 │   ├── NewGymTeaser.tsx
 │   └── CTASection.tsx
 ├── shared/
-│   ├── ContactForm.tsx       # React Hook Form → POST /api/contact
+│   ├── ContactForm.tsx       # React Hook Form → POST /api/contact (textos por prop)
 │   ├── FoundingMemberForm.tsx # React Hook Form → POST /api/nuevo-gimnasio
 │   ├── FaqSection.tsx        # Acordeón reutilizable con schema FAQ
 │   └── CountdownClient.tsx   # Cuenta atrás para la apertura del nuevo gym
 ├── chat/
 │   └── ChatWidget.tsx        # Widget flotante del chatbot (client component)
 └── admin/
-    └── AdminNav.tsx          # Sidebar de navegación del panel admin
+    ├── AdminNav.tsx          # Sidebar de navegación del panel admin
+    └── TextFieldEditor.tsx   # Un campo del gestor de textos
 
 lib/
-├── kv.ts                     # Toda la lógica de Vercel KV (KB, leads, settings)
+├── kv.ts                     # Toda la lógica de Vercel KV (KB, leads, settings, textos)
+├── site-content.ts           # getContent(): textos de código + cambios del club, con caché por etiqueta
+├── content-editor/           # Gestor de textos: core.ts (lógica pura + tests), labels, modules, registry, view
 ├── auth.ts                   # Sign/verify HMAC, verifyPassword, cookies (Node.js)
 ├── claude.ts                 # Cliente Anthropic, buildSystemPrompt, getChatReply
 ├── schema.ts                 # JSON-LD: Organization, LocalBusiness, FAQ, Breadcrumb
-├── utils.ts                  # cn() classname helper
+├── utils.ts                  # cn() y withTimeout()
 └── data/
     ├── activities.ts         # Datos de las 5 disciplinas
     └── centers.ts            # Datos de los centros (4 actuales + 1 nuevo)
@@ -175,8 +181,25 @@ Schema de claves Redis:
 | `lead:founder:index` | `string[]` | IDs de founding members |
 | `lead:founder:{uuid}` | `FounderLead` | Founding member |
 | `site:settings` | `SiteSettings` | Config: teléfono, horarios, precios, anuncio |
+| `content:{módulo}:{idioma}` | `Record<string, string>` | Solo los textos cambiados desde /admin/textos (`ruta.del.campo` → texto) |
 
 Todos los helpers están en `lib/kv.ts`. **Nunca llamar a `kv` directamente desde componentes o páginas — usar siempre los helpers.**
+
+## Textos editables (/admin/textos)
+
+- Las páginas leen sus textos con `getContent(módulo, idioma)` (`lib/site-content.ts`): los de `lib/content/*`
+  con los cambios del club encima. Lo que no se ha tocado sale del código. Si KV falla o tarda más de 2 s,
+  se muestran los del código y la página no se cae.
+- Módulos editables: `home` (también la llamada final de `PageCta`), `activities`, `centers`, `club`,
+  `community`, `contact`, `new-center`. Fuera: `common`, `legal`, `chat`, `blog`, `not-found` y los datos de `CLUB`.
+- Solo se editan hojas de texto. Las claves que nunca se editan (`id`, `slug`, `href`, `image`, `icon`,
+  `kind`, `color`…), las ocultas (`breadcrumb`, `schema`) y las direcciones de los centros están en
+  `lib/content-editor/core.ts`. Los elementos de una lista se editan uno a uno: no se añaden ni se quitan.
+- Caché: `unstable_cache` con la etiqueta `content:{módulo}:{idioma}`; al guardar,
+  `revalidateTag(etiqueta, { expire: 0 })` y la siguiente visita ya sale con el texto nuevo. El aviso de
+  `site:settings` también va cacheado (5 min, etiqueta `site:settings`) y se expira al guardar la configuración.
+- Un texto nuevo en `lib/content/*` aparece solo en el gestor; para darle un nombre claro, añadirlo en
+  `lib/content-editor/labels.ts`. Todo JSON-LD se escribe con `jsonLd()` de `lib/schema.ts` (escapa `<`).
 
 ## Autenticación del panel admin
 

@@ -5,8 +5,8 @@ import { MapPin, Phone, Mail, MessageCircle, Instagram } from "lucide-react";
 import ContactForm from "@/components/shared/ContactForm";
 import FaqSection from "@/components/shared/FaqSection";
 import Link from "@/components/i18n/Link";
-import { localBusinessSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
-import { contact } from "@/lib/content/contact";
+import { localBusinessSchema, breadcrumbSchema, faqSchema, jsonLd } from "@/lib/schema";
+import { getContent } from "@/lib/site-content";
 import { CLUB } from "@/lib/content/common";
 import { alternatesFor, isLocale, localeUrl } from "@/lib/i18n/config";
 
@@ -15,7 +15,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { title, description } = contact[locale].meta;
+  const { title, description } = (await getContent("contact", locale)).meta;
   return { title, description, alternates: alternatesFor(locale, "/contacto") };
 }
 
@@ -26,7 +26,7 @@ const directLink = "flex items-center gap-4 text-white/80 hover:text-white group
 export default async function ContactoPage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = contact[locale];
+  const t = await getContent("contact", locale);
 
   const schemas = [
     breadcrumbSchema([
@@ -59,7 +59,7 @@ export default async function ContactoPage({ params }: Props) {
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
         />
       ))}
 
@@ -87,7 +87,7 @@ export default async function ContactoPage({ params }: Props) {
               {t.formSection.title}
             </h2>
             <p className="text-[var(--color-steel)] mb-8">{t.formSection.intro}</p>
-            <ContactForm />
+            <ContactForm text={t.form} />
           </div>
 
           <div className="space-y-8">
