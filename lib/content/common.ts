@@ -3,7 +3,7 @@ import type { Localized } from "@/lib/i18n/config";
 /** Facts that do not change with the language. */
 export const CLUB = {
   name: "GOROBEL",
-  legalName: "Gorobel Kirol Gunea",
+  legalName: "Gorobelgara Kirol Kluba",
   founded: "2019-05-13",
   foundedYear: 2019,
   phone: "667 521 542",
@@ -15,7 +15,7 @@ export const CLUB = {
   mapsLaudio: "https://maps.app.goo.gl/pXgDgb97bp8ZG5gK7",
   mapsAmurrio: "https://maps.app.goo.gl/7LhEu3Cq8Qz9yM1J6",
   addressLaudio: "Polígono Industrialdea, Pabellón 42, Laudio/Llodio (Álava)",
-  logo: "https://gorobelgara.com/wp-content/uploads/2023/02/icono-sin-fondo-300x300.png",
+  logo: "/brand/gorobel-icono.png",
 } as const;
 
 export interface NavLink {

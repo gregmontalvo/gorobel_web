@@ -3,13 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     qualities: [75, 90],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "gorobelgara.com",
-        pathname: "/wp-content/uploads/**",
-      },
-    ],
   },
   async redirects() {
     // Old WordPress-era articles: pointed at the closest new article, or the list.
@@ -20,11 +13,35 @@ const nextConfig: NextConfig = {
       ["kickboxing-beneficios", "/blog"],
       ["crossfit-open-2026-llodio", "/blog"],
     ];
-    return oldPosts.map(([slug, destination]) => ({
-      source: `/blog/${slug}`,
-      destination,
-      permanent: true,
-    }));
+    // URLs of the WordPress site this one replaces (WPML: Basque under /eu with the same slugs).
+    const wordpress: Array<[string, string]> = [
+      ["/gorobel", "/sobre-nosotros"],
+      ["/zer-egiten-dugun", "/que-hacemos"],
+      ["/politica-de-privacidad", "/privacidad"],
+      ["/gorobel-camp", "/que-hacemos"],
+      ["/gorobel-camp-energia-valores-y-diversion-en-estado-puro", "/que-hacemos"],
+      ["/jornada-puertas-abiertas", "/contacto"],
+      ["/como-es-una-clase-de-boxeo-en-gorobel-los-viernes", "/que-hacemos"],
+      ["/boxeo-en-amurrio-exhibicion-pily-flores", "/comunidad"],
+      ["/exhibicion-de-boxeo-en-amurrio", "/comunidad"],
+      ["/asi-_fue_la_exhibicion_de_boxeo_y_kick_boxing_organizada_por_gorobel_kirol_gunea_llodio", "/comunidad"],
+      ["/gorobel-kirol-gunea-se-solidariza-con-las-cardiopatias-congenitas-participando-en-el-reto-8-mila-bihotzez", "/comunidad"],
+      ["/resumen-24-1-the-open-de-crossfit-1-03-2024", "/blog"],
+      ["/category/:slug*", "/blog"],
+      ["/:year(\\d{4})/:month(\\d{2})/:day(\\d{2})/:slug", "/blog"],
+    ];
+    const wordpressRedirects = wordpress.flatMap(([source, destination]) => [
+      { source, destination, permanent: true },
+      { source: `/eu${source}`, destination: `/eu${destination}`, permanent: true },
+    ]);
+    return [
+      ...oldPosts.map(([slug, destination]) => ({
+        source: `/blog/${slug}`,
+        destination,
+        permanent: true,
+      })),
+      ...wordpressRedirects,
+    ];
   },
 };
 

@@ -1,9 +1,10 @@
 import { CLUB } from "@/lib/content/common";
 import type { Localized } from "@/lib/i18n/config";
 
-const NIF = "28805784D";
-const ADDRESS_ES = "Polígono Industrialdea, Pabellón 42, 01400 Laudio/Llodio (Álava)";
-const ADDRESS_EU = "Polígono Industrialdea, 42. pabiloia, 01400 Laudio/Llodio (Araba)";
+const LEGAL_NAME = "Gorobelgara Kirol Kluba";
+const NIF = "G23967953";
+const ADDRESS_ES = "Polígono Maskuribai 001, 01470 Amurrio (Álava)";
+const ADDRESS_EU = "Maskuribai industrialdea 001, 01470 Amurrio (Araba)";
 
 export interface LegalFact {
   label: string;
@@ -52,8 +53,9 @@ const es: LegalContent = {
       {
         heading: "Responsable del tratamiento",
         facts: [
-          { label: "Denominación", value: "Gorobel Kirol Gunea (GOROBEL, club de entrenamiento)" },
-          { label: "NIF", value: NIF },
+          { label: "Denominación", value: LEGAL_NAME },
+          { label: "Nombre comercial", value: "Gorobel Kirol Gunea (GOROBEL, club de entrenamiento)" },
+          { label: "CIF", value: NIF },
           { label: "Dirección", value: ADDRESS_ES },
           { label: "Teléfono", value: CLUB.phone, kind: "phone" },
           { label: "Email", value: CLUB.email, kind: "email" },
@@ -118,8 +120,9 @@ const es: LegalContent = {
       {
         heading: "Titular del sitio web",
         facts: [
+          { label: "Titular", value: LEGAL_NAME },
           { label: "Nombre comercial", value: "Gorobel Kirol Gunea (GOROBEL, club de entrenamiento)" },
-          { label: "NIF", value: NIF },
+          { label: "CIF", value: NIF },
           { label: "Domicilio", value: ADDRESS_ES },
           { label: "Teléfono", value: CLUB.phone, kind: "phone" },
           { label: "Email", value: CLUB.email, kind: "email" },
@@ -232,7 +235,8 @@ const eu: LegalContent = {
       {
         heading: "Tratamenduaren arduraduna",
         facts: [
-          { label: "Izena", value: "Gorobel Kirol Gunea (GOROBEL, entrenamendu kluba)" },
+          { label: "Izena", value: LEGAL_NAME },
+          { label: "Izen komertziala", value: "Gorobel Kirol Gunea (GOROBEL, entrenamendu kluba)" },
           { label: "IFZ", value: NIF },
           { label: "Helbidea", value: ADDRESS_EU },
           { label: "Telefonoa", value: CLUB.phone, kind: "phone" },
@@ -298,6 +302,7 @@ const eu: LegalContent = {
       {
         heading: "Webgunearen titularra",
         facts: [
+          { label: "Titularra", value: LEGAL_NAME },
           { label: "Izen komertziala", value: "Gorobel Kirol Gunea (GOROBEL, entrenamendu kluba)" },
           { label: "IFZ", value: NIF },
           { label: "Egoitza", value: ADDRESS_EU },

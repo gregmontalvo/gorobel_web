@@ -1,7 +1,7 @@
 import { localeUrl, SITE_URL, type Locale } from "@/lib/i18n/config";
 
 const BASE_URL = "https://gorobelgara.com";
-const LOGO_URL = "https://gorobelgara.com/wp-content/uploads/2023/02/icono-sin-fondo-300x300.png";
+const LOGO_URL = `${SITE_URL}/brand/gorobel-icono.png`;
 const OG_IMAGE = `${SITE_URL}/photos/suelo.jpg`;
 
 const DESCRIPTION = {
